@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News App</title>
+</head>
+
+<body>
+
+<h1>Latest News Headlines</h1>
+
+<p>
+    <button class="topic" data-topic="technology">Technology</button>
+    <button class="topic" data-topic="sports">Sports</button>
+    <button class="topic" data-topic="politics">Politics</button>
+    <button class="topic" data-topic="entertainment">Entertainment</button>
+</p>
+
+<hr>
+
+<div id="news"></div>
+
+<script>
+
+const newsContainer = document.getElementById('news');
+
+async function fetchNews(topic) {
+    try {
+
+        newsContainer.innerHTML = "Loading...";
+
+        const url = `https://hn.algolia.com/api/v1/search?query=${topic}`;
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        showNews(data.hits);
+
+    } catch (err) {
+
+        newsContainer.innerHTML = "Error fetching news";
+
+    }
+}
+
+function showNews(articles) {
+
+    newsContainer.innerHTML = "";
+
+    articles.forEach(article => {
+
+        const title = article.title || article.story_title || "No title";
+        const url = article.url || article.story_url;
+
+        if (!url) return;
+
+        const div = document.createElement("div");
+
+        div.innerHTML = `
+            <h3>${title}</h3>
+            <a href="${url}" target="_blank">Read more</a>
+            <hr>
+        `;
+
+        newsContainer.appendChild(div);
+    });
+}
+
+const topics = document.querySelectorAll(".topic");
+
+topics.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const topic = button.getAttribute("data-topic");
+
+        fetchNews(topic);
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
